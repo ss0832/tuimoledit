@@ -1,0 +1,51 @@
+[package]
+name = "tuimoledit"
+version = "0.5.3"
+edition = "2021"
+rust-version = "1.89"
+authors = ["ss0832"]
+license = "Apache-2.0"
+description = "Terminal (TUI) viewer and editor for molecular structures"
+readme = "README.md"
+repository = "https://github.com/ss0832/tuimoledit"
+include = [
+    "/src/**",
+    "/tests/**",
+    "/Cargo.toml",
+    "/Cargo.lock",
+    "/LICENSE",
+    "/NOTICE",
+    "/README.md",
+    "/docs/**",
+]
+keywords = ["chemistry", "molecule", "tui", "xyz", "editor"]
+categories = ["command-line-utilities", "science"]
+
+[dependencies]
+ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }
+
+[target.'cfg(unix)'.dependencies]
+# Read the terminal with poll(2): the default reader of crossterm 0.29 stalls
+# when more than 1 KB of input arrives at once (a paste, a mouse drag).
+crossterm = { version = "0.29", default-features = false, features = ["use-dev-tty"] }
+rustix = { version = "1", features = ["termios"] }
+# Leave the terminal usable when the program is told to stop.
+signal-hook = "0.3"
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+rustix = { version = "1", features = ["event", "fs", "process", "pty", "termios"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
